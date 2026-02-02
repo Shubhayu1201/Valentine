@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Will You Be My Valentine? 💖</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@300;400;600&family=Cinzel:wght@500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Shadows+Into+Light&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f8f5f2;
+            overflow-x: hidden;
+        }
+
+        /* Romantic Script Header */
+        .cute-header {
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            color: #be123c;
+            letter-spacing: 2px;
+        }
+
+        .handwritten {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .elegant-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Vintage Text Font */
+        .vintage-font {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Background Hearts Animation */
+        .bg-heart {
+            position: absolute;
+            top: -10vh;
+            color: #fff;
+            opacity: 0.3;
+            z-index: 0;
+            animation: float-bg 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float-bg {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.4;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse-gentle {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(225, 29, 72, 0);
+            }
+        }
+
+        .animate-pulse-gentle {
+            animation: pulse-gentle 2s infinite;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Typing Cursor Effect - Dark Brown for vintage look */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #8b4513;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .btn-transition {
+            transition: all 0.3s ease-out;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Vintage Letter Styles */
+        .vintage-paper {
+            background-color: #fffdf0;
+            box-shadow: inset 0 0 60px rgba(139, 69, 19, 0.1), 0 20px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        /* Music Button Animation */
+        .music-spin {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center relative p-4">
+
+    <!-- AUDIO ELEMENT -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="song1.mp3" type="audio/mp3">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black z-[200] flex flex-col items-center justify-center text-rose-500 transition-opacity duration-1000">
+        <div id="loading-content" class="text-center transition-all duration-500">
+            <!-- Spinner State -->
+            <div id="loading-spinner" class="flex flex-col items-center">
+                <div class="animate-pulse text-6xl mb-6">❤️</div>
+                <p class="elegant-font tracking-[0.3em] text-sm md:text-base animate-pulse text-rose-400/80">PREPARING SURPRISE...</p>
+            </div>
+            
+            <!-- Ready State (Hidden initially) -->
+            <button id="start-btn" class="hidden group relative px-8 py-4 bg-transparent border border-rose-600/50 rounded-full hover:bg-rose-900/20 transition-all duration-500 hover:scale-105 hover:border-rose-500">
+                <span class="elegant-font tracking-[0.2em] text-lg text-rose-500 group-hover:text-rose-400 uppercase">Tap to Begin</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MUSIC CONTROL BUTTON -->
+    <button id="music-btn" class="fixed bottom-6 right-6 z-50 w-12 h-12 bg-white/80 backdrop-blur-sm rounded-full shadow-lg border border-rose-200 flex items-center justify-center text-rose-600 hover:scale-110 transition-transform duration-300 group hidden">
+        <!-- Icon (Music Note) -->
+        <svg id="music-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <!-- Icon (Muted - hidden by default) -->
+        <svg id="music-off-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4l-6.84 1.14"></path>
+            <path d="M9 18.02a3 3 0 1 1-2.02-4.98"></path>
+            <line x1="18" y1="16" x2="18" y2="16"></line>
+        </svg>
+    </button>
+
+    <!-- BACKGROUND HEARTS CONTAINER -->
+    <div id="bg-hearts-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen"
+        class="fixed inset-0 bg-black z-[100] flex flex-col items-center justify-center transition-opacity duration-[4000ms]">
+        <div id="intro-text-1"
+            class="absolute text-6xl md:text-9xl text-red-600 handwritten font-bold opacity-0 transform scale-75 transition-all duration-[3000ms] text-center w-full">
+            Hello Pretty
+        </div>
+        <div id="intro-text-typing"
+            class="absolute max-w-2xl px-8 text-center text-2xl md:text-4xl text-red-500 handwritten font-bold opacity-0 transition-opacity duration-1000 leading-relaxed">
+            <span id="typed-content"></span><span class="typing-cursor"></span>
+        </div>
+        <div id="intro-text-so"
+            class="absolute text-4xl md:text-7xl text-red-600 handwritten font-bold opacity-0 transform scale-75 transition-all duration-[3000ms] text-center w-full px-4">
+            So, I wanted to ask you that
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- MAIN CONTAINER -->
+    <div id="card-container"
+        class="w-full max-w-5xl mx-auto relative z-10 opacity-0 brightness-50 transition-all duration-[4000ms] ease-in-out">
+
+        <!-- PAGE 1: The Question -->
+        <div id="page-ask"
+            class="bg-white/95 backdrop-blur-sm p-10 rounded-3xl shadow-2xl max-w-md mx-auto text-center border border-stone-100">
+            <h1 class="cute-header text-6xl md:text-7xl mb-8 leading-tight pt-2">
+                Will you be my Valentine for the rest of my life?
+            </h1>
+            <div class="flex flex-wrap justify-center items-center gap-6 mt-10 w-full">
+                <button id="yesBtn"
+                    class="animate-pulse-gentle btn-transition px-10 py-4 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-medium text-xl shadow-lg hover:shadow-xl hover:-translate-y-1 elegant-font tracking-widest uppercase">
+                    Yes
+                </button>
+                <button id="noBtn"
+                    class="btn-transition px-10 py-4 bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-800 rounded-full font-medium text-xl shadow-md hover:shadow-lg hover:-translate-y-1 elegant-font tracking-widest uppercase">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE 1.5: Romantic Success Message -->
+        <div id="page-success"
+            class="hidden bg-white/95 backdrop-blur-sm p-10 rounded-3xl shadow-2xl max-w-md mx-auto text-center border border-stone-100">
+            <h1 class="cute-header text-6xl text-rose-700 mb-6">I knew it!</h1>
+            <p class="text-4xl text-rose-800 handwritten mb-6 leading-normal">You've just made me the<br>happiest person
+                in the world.</p>
+            <p class="text-rose-600 handwritten text-4xl mb-8">I guess you already knew it but still I love you!!</p>
+            <div class="animate-pulse">
+                <span class="text-7xl">❤️</span>
+            </div>
+        </div>
+
+        <!-- PAGE 1.75: Vintage Love Letter -->
+        <div id="page-letter" class="hidden w-full max-w-lg mx-auto relative mt-10 mb-10">
+
+            <!-- Vintage Paper Container -->
+            <div class="vintage-paper p-10 md:p-14 rounded-sm relative overflow-hidden">
+
+                <!-- Vintage Corner Accents (Border Lines) -->
+                <div class="absolute top-4 left-4 right-4 h-px bg-[#8b4513] opacity-30"></div>
+                <div class="absolute bottom-4 left-4 right-4 h-px bg-[#8b4513] opacity-30"></div>
+                <div class="absolute top-4 bottom-4 left-4 w-px bg-[#8b4513] opacity-30"></div>
+                <div class="absolute top-4 bottom-4 right-4 w-px bg-[#8b4513] opacity-30"></div>
+
+                <!-- Inner Border -->
+                <div class="absolute top-6 left-6 right-6 bottom-6 border border-[#8b4513] opacity-10"></div>
+
+                <!-- Corner Heart 1: Top Left (Outline) -->
+                <div class="absolute -top-4 -left-4 w-40 h-40 pointer-events-none opacity-80"
+                    style="transform: rotate(-15deg);">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+                        <path
+                            d="M50 90 C 20 70, 10 50, 10 30 C 10 15, 25 5, 40 15 C 45 20, 50 30, 50 30 C 50 30, 55 20, 60 15 C 75 5, 90 15, 90 30 C 90 50, 80 70, 50 90 Z"
+                            fill="none" stroke="#be123c" stroke-width="3" />
+                    </svg>
+                </div>
+
+                <!-- Corner Heart 2: Bottom Right (Light Pink Filled) -->
+                <div class="absolute -bottom-4 -right-4 w-40 h-40 pointer-events-none opacity-80"
+                    style="transform: rotate(15deg);">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+                        <path
+                            d="M50 90 C 20 70, 10 50, 10 30 C 10 15, 25 5, 40 15 C 45 20, 50 30, 50 30 C 50 30, 55 20, 60 15 C 75 5, 90 15, 90 30 C 90 50, 80 70, 50 90 Z"
+                            fill="#fbcfe8" stroke="none" /> <!-- #fbcfe8 is a lovely light pink -->
+                    </svg>
+                </div>
+
+                <!-- Letter Content -->
+                <div class="relative z-10 text-center">
+                    <!-- Vintage Date/Header -->
+
+                    <div class="mb-8">
+                        <h2 class="handwritten text-5xl text-[#8b4513] drop-shadow-sm">Dear Diary</h2>
+                        <div class="w-32 h-0.5 bg-[#8b4513] opacity-30 mx-auto mt-2"></div>
+                    </div>
+
+                    <div class="min-h-[160px] flex items-center justify-center py-4">
+                        <p
+                            class="vintage-font text-2xl md:text-3xl text-[#3e2723] leading-relaxed italic font-semibold tracking-wide">
+                            <span id="book-typed-content"></span><span class="typing-cursor"></span>
+                        </p>
+                    </div>
+
+                    <!-- Signature (Appears with button) -->
+                    <div id="signature-block" class="mt-10 opacity-0 transition-opacity duration-1000">
+                        <p class="vintage-font text-xl text-[#8b4513] mb-2">Forever Yours,</p>
+                        <p class="handwritten text-4xl text-[#9f1239]">Shubhayu</p>
+
+                        <!-- Next Button -->
+                        <button id="btn-next-to-gift"
+                            class="mt-8 elegant-font text-[#8b4513] border-b border-[#8b4513] hover:text-[#5d4037] hover:border-[#5d4037] pb-1 text-lg transition-colors uppercase tracking-widest bg-transparent">
+                            Open Your Gift
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: The Gift Box (Single Redirect Button) -->
+        <div id="page-gifts"
+            class="hidden bg-white/95 backdrop-blur-sm p-12 rounded-[2rem] shadow-2xl max-w-lg mx-auto text-center border-4 border-double border-rose-200 relative overflow-hidden">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-rose-50/50 to-transparent pointer-events-none">
+            </div>
+
+            <h1 class="cute-header text-5xl text-rose-800 mb-6 relative z-10">Yay!</h1>
+            <p class="mb-10 text-rose-600 handwritten text-4xl relative z-10">I have a surprise for you 💕</p>
+
+            <div class="flex justify-center relative z-10">
+                <button id="btn-open-gift"
+                    class="group relative px-12 py-6 bg-white hover:bg-rose-50 text-rose-800 rounded-2xl font-bold text-xl transition-all border border-rose-100 shadow-[0_10px_40px_-10px_rgba(255,228,230,1)] hover:shadow-[0_20px_40px_-10px_rgba(255,228,230,1)] hover:-translate-y-1 flex flex-col items-center gap-3">
+                    <span
+                        class="elegant-font tracking-[0.2em] text-lg uppercase text-rose-900/80 border-b border-rose-200 pb-1">Open
+                        Gift</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- VARIABLES FOR LOADING LOGIC ---
+            const audio = document.getElementById('bg-music');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const startBtn = document.getElementById('start-btn');
+            const musicBtn = document.getElementById('music-btn');
+            const musicIcon = document.getElementById('music-icon');
+            const musicOffIcon = document.getElementById('music-off-icon');
+            let isPlaying = false;
+            let introStarted = false;
+
+            // --- 1. PRELOADING LOGIC ---
+            // Function to enable the start button
+            const enableStartButton = () => {
+                loadingSpinner.classList.add('hidden');
+                startBtn.classList.remove('hidden');
+            };
+
+            // Check if audio is already loaded
+            if (audio.readyState >= 3) {
+                enableStartButton();
+            } else {
+                // Listen for load events
+                audio.addEventListener('canplaythrough', enableStartButton, { once: true });
+                audio.addEventListener('load', enableStartButton, { once: true });
+                
+                // Fallback: If audio takes too long (e.g., 8 seconds), let them in anyway
+                setTimeout(() => {
+                    if (startBtn.classList.contains('hidden')) {
+                        enableStartButton();
+                    }
+                }, 8000);
+            }
+
+            // --- 2. START EXPERIENCE LOGIC ---
+            startBtn.addEventListener('click', () => {
+                // Play music immediately
+                audio.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.classList.add('music-spin');
+                    musicBtn.classList.remove('bg-gray-100');
+                }).catch(e => {
+                    console.log("Audio play failed initially:", e);
+                    isPlaying = false;
+                });
+
+                // Show music button
+                musicBtn.classList.remove('hidden');
+
+                // Fade out overlay
+                loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
+
+                // Start the visual intro
+                if (!introStarted) {
+                    startIntroSequence();
+                    introStarted = true;
+                }
+            });
+
+
+            // --- MUSIC TOGGLE LOGIC (Bottom Right Button) ---
+            function toggleMusic() {
+                if (isPlaying) {
+                    audio.pause();
+                    musicIcon.classList.add('hidden');
+                    musicOffIcon.classList.remove('hidden');
+                    musicBtn.classList.remove('music-spin');
+                    musicBtn.classList.add('bg-gray-100');
+                } else {
+                    audio.play().then(() => {
+                        musicIcon.classList.remove('hidden');
+                        musicOffIcon.classList.add('hidden');
+                        musicBtn.classList.add('music-spin');
+                        musicBtn.classList.remove('bg-gray-100');
+                    }).catch(e => console.log("Playback failed:", e));
+                }
+                isPlaying = !isPlaying;
+            }
+
+            musicBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMusic();
+            });
+
+
+            // --- 3. ORIGINAL INTRO SEQUENCE (Wrapped in function) ---
+            function startIntroSequence() {
+                // Intro Text 1
+                setTimeout(() => {
+                    const t1 = document.getElementById('intro-text-1');
+                    if (t1) { t1.classList.remove('opacity-0', 'scale-75'); t1.classList.add('opacity-100', 'scale-100'); }
+                }, 500);
+
+                // Hide Intro Text 1
+                setTimeout(() => {
+                    const t1 = document.getElementById('intro-text-1');
+                    if (t1) { t1.classList.remove('opacity-100', 'scale-100'); t1.classList.add('opacity-0', 'scale-75'); }
+                }, 4000);
+
+                // Start Typing
+                setTimeout(async () => {
+                    const typingContainer = document.getElementById('intro-text-typing');
+                    const typedContent = document.getElementById('typed-content');
+                    const soText = document.getElementById('intro-text-so');
+                    const intro = document.getElementById('intro-screen');
+                    const main = document.getElementById('card-container');
+
+                    if (typingContainer && typedContent) {
+                        typingContainer.classList.remove('opacity-0');
+                        const paragraph = "Hinge might be our cupid but you felt like home from the first day...we might haven't talked so much but you have already become a very important person in my life...\n I am a little bit childish, show my emotions a lot, always text you cause you are the only person I want to talk to, every morning the first thing I do is check if you have texted and if not that I just text you \n  I think I am getting attached to you and already fallen for you...\n I can't promise you to bring the moon but I promise you to be felt like the happiest person in the world....I need time to settle but I would like to grow together with you \n I know we haven't met and you might not find me attractive but for me you are the most beautiful person in the world already....and \n I would like to take this chance to ask you something very important...";
+                        
+                        await typeText(typedContent, paragraph, 72);
+                        
+                        await new Promise(r => setTimeout(r, 2000));
+                        typingContainer.classList.add('opacity-0');
+                        await new Promise(r => setTimeout(r, 1000));
+
+                        if (soText) { soText.classList.remove('opacity-0', 'scale-75'); soText.classList.add('opacity-100', 'scale-100'); }
+                        await new Promise(r => setTimeout(r, 2500));
+                        if (soText) { soText.classList.remove('opacity-100', 'scale-100'); soText.classList.add('opacity-0', 'scale-75'); }
+                        await new Promise(r => setTimeout(r, 1000));
+
+                        if (intro) intro.classList.add('opacity-0', 'pointer-events-none');
+                        if (main) { main.classList.remove('opacity-0', 'brightness-50'); main.classList.add('opacity-100', 'brightness-100'); }
+                    }
+                }, 5000);
+            }
+
+
+            // --- BACKGROUND HEARTS GENERATOR ---
+            function createBackgroundHearts() {
+                const container = document.getElementById('bg-hearts-container');
+                const heartCount = 60;
+                const colors = ['#f43f5e', '#fb7185', '#fda4af', '#fecdd3', '#e11d48'];
+
+                for (let i = 0; i < heartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '♥';
+                    heart.classList.add('bg-heart');
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    heart.style.fontSize = Math.random() * 2 + 1 + 'rem';
+                    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    heart.style.animationDuration = Math.random() * 10 + 10 + 's';
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    container.appendChild(heart);
+                }
+            }
+            createBackgroundHearts();
+
+            // --- TYPING FUNCTION ---
+            const typeText = (element, text, speed, scroll = false) => {
+                return new Promise(resolve => {
+                    let i = 0;
+                    element.innerHTML = '';
+                    const timer = setInterval(() => {
+                        if (i < text.length) {
+                            if (text.charAt(i) === '\n') {
+                                element.innerHTML += '<br>';
+                            } else {
+                                element.innerHTML += text.charAt(i);
+                            }
+
+                            if (scroll) {
+                                element.scrollIntoView({ behavior: "auto", block: "end" });
+                            }
+
+                            i++;
+                        } else {
+                            clearInterval(timer);
+                            resolve();
+                        }
+                    }, speed);
+                });
+            };
+
+            // --- MAIN LOGIC ---
+            const ask = document.getElementById("page-ask");
+            const success = document.getElementById("page-success");
+            const letter = document.getElementById("page-letter");
+            const gifts = document.getElementById("page-gifts");
+
+            const yesBtn = document.getElementById("yesBtn");
+            const noBtn = document.getElementById("noBtn");
+            const btnOpenGift = document.getElementById("btn-open-gift");
+            const btnNextToGift = document.getElementById("btn-next-to-gift");
+
+            let yesScale = 1;
+            let noClickCount = 0;
+
+            // --- NAVIGATION ---
+            yesBtn.addEventListener('click', () => {
+                ask.classList.add("hidden");
+                success.classList.remove("hidden");
+                startConfetti();
+
+                // Wait 9 seconds (Extended time)
+                setTimeout(() => {
+                    success.classList.add("hidden");
+                    letter.classList.remove("hidden");
+
+                    // Start typing in the letter
+                    const bookContent = document.getElementById('book-typed-content');
+                    const signatureBlock = document.getElementById('signature-block');
+                    const bookMessage = "2nd February 2026 \n Today she asked me what I thought about her... I tried to say many things but I couldn't..\n she is as pretty as the blue moon, her eyes are so pretty that I don't want to see any other girl's eyes..she thinks I would have many affairs but she has already made all the other girls unattractive...\n talking to her feels like home...it brings me a smile that I never had...her one call makes my day...\n She says she is a little but nonchalant..... but her taking care of me makes me feel the luckiest person alive\n when she shares everything about her makes me feel happy \n I can't describe these feelings infront of her but I hope she understands\n I guess God brought me the best person already \nSo Thank You Rumi for coming into my life matching with me and giving me a chance... I just want to be your last love..And if you feel unloved just tell me I would give my 200% \n Every love story is beautiful, but ours will be my favorite. I promise to always be by your side.";
+
+                    // SLOWED DOWN SPEED to 66ms & ENABLED SCROLL
+                    typeText(bookContent, bookMessage, 66, true).then(() => {
+                        signatureBlock.classList.remove('opacity-0');
+                        signatureBlock.scrollIntoView({ behavior: "smooth", block: "end" });
+                    });
+
+                }, 9000);
+            });
+
+            // Transition from Letter to Gift
+            if (btnNextToGift) {
+                btnNextToGift.addEventListener('click', () => {
+                    letter.classList.add("hidden");
+                    gifts.classList.remove("hidden");
+                });
+            }
+
+            // OPEN GIFT REDIRECT
+            if (btnOpenGift) {
+                btnOpenGift.addEventListener('click', () => {
+                    window.location.href = "3n.html";
+                });
+            }
+
+            // --- NO BUTTON LOGIC ---
+            const noTexts = ["No", "Are you sure?", "Really?", "Think again", "Please", "Don't do this", "I might cry..."];
+            noBtn.addEventListener('click', (e) => {
+                noClickCount++;
+                e.target.innerText = noTexts[Math.min(noClickCount, noTexts.length - 1)];
+                e.target.style.transform = `rotate(${Math.random() * 20 - 10}deg) translateX(${Math.random() * 20 - 10}px)`;
+                yesScale += 0.3;
+                yesBtn.style.transform = `scale(${yesScale})`;
+                yesBtn.style.margin = `${yesScale * 2}px`;
+            });
+
+            // --- CONFETTI ---
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let confettiParticles = [];
+            let animationId = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function createConfetti() {
+                const colors = ['#f43f5e', '#fb7185', '#fda4af', '#fecdd3', '#e11d48'];
+                for (let i = 0; i < 100; i++) {
+                    confettiParticles.push({
+                        x: canvas.width / 2,
+                        y: canvas.height / 2,
+                        r: Math.random() * 6 + 2,
+                        dx: Math.random() * 10 - 5,
+                        dy: Math.random() * 10 - 5,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        tilt: Math.random() * 10,
+                        tiltAngle: Math.random() * 10,
+                        tiltAngleIncremental: Math.random() * 0.07 + 0.05
+                    });
+                }
+            }
+
+            function drawConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach((p) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle) * 2;
+                    p.tilt = Math.sin(p.tiltAngle) * 15;
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r / 2;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+                    ctx.stroke();
+                });
+                confettiParticles = confettiParticles.filter(p => p.y <= canvas.height);
+                if (confettiParticles.length > 0) {
+                    animationId = requestAnimationFrame(drawConfetti);
+                } else {
+                    animationId = null;
+                }
+            }
+
+            function startConfetti() {
+                createConfetti();
+                if (!animationId) drawConfetti();
+            }
+        });
+    </script>
+</body>
+
+</html>
